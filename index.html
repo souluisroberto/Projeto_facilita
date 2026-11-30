@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto facilita — Luis Roberto Dos Anjos Braga</title>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #c5c6c9;
+      --bg-light: #d2d3d6;
+      --bg-dark: #b4b5b9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(255, 255, 255, 0.35) 0%, transparent 50%),
+        linear-gradient(155deg, var(--bg-light) 0%, var(--bg-base) 52%, var(--bg-dark) 100%);
+      color: #09090b;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Formas geométricas sutis nas extremidades */
+    .ambient-orb-top {
+      position: fixed;
+      top: -170px;
+      left: -170px;
+      width: 410px;
+      height: 410px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 65% 65%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb-bottom {
+      position: fixed;
+      bottom: -190px;
+      right: -150px;
+      width: 450px;
+      height: 450px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.03) 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Efeito Liquid Glass minimalista */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        140deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(232, 233, 236, 0.34) 48%,
+        rgba(255, 255, 255, 0.46) 100%
+      );
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.11),
+        0 2px 6px rgba(0, 0, 0, 0.06),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.35);
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.28s ease;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.44) 0%,
+        rgba(255, 255, 255, 0.12) 38%,
+        rgba(255, 255, 255, 0.0) 62%
+      );
+      pointer-events: none;
+    }
+
+    .liquid-card:hover {
+      transform: translateY(-4px) scale(1.012);
+      background: linear-gradient(
+        140deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(240, 241, 244, 0.44) 50%,
+        rgba(255, 255, 255, 0.56) 100%
+      );
+      box-shadow:
+        0 20px 42px rgba(0, 0, 0, 0.15),
+        0 4px 10px rgba(0, 0, 0, 0.08),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .liquid-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Grade 2 linhas crescendo em colunas (2x2 -> 2x3 -> 2x4...) com rolagem estilo Apple */
+    .horizontal-shelf {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-auto-columns: calc(50% - 0.5rem);
+      gap: 1rem;
+      overflow-x: auto;
+      overflow-y: visible;
+      scroll-snap-type: x proximity;
+      scroll-behavior: smooth;
+      padding: 0.75rem 0.25rem 1.25rem;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+      touch-action: pan-x pan-y;
+    }
+
+    .horizontal-shelf::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .horizontal-shelf::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .horizontal-shelf::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 9999px;
+    }
+
+    .shelf-card {
+      width: 100%;
+      scroll-snap-align: start;
+      will-change: transform, background-position;
+    }
+
+    @media (min-width: 640px) {
+      .horizontal-shelf {
+        grid-auto-columns: calc(50% - 0.625rem);
+        gap: 1.25rem;
+        padding: 0.85rem 0.35rem 1.35rem;
+      }
+    }
+
+    /* Superfície glass do modal */
+    .modal-glass {
+      background: linear-gradient(
+        145deg,
+        rgba(245, 246, 248, 0.94) 0%,
+        rgba(225, 227, 231, 0.9) 100%
+      );
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.22),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95);
+    }
+
+    /* Animação de expansão estilo Apple ao clicar em um cartão */
+    .apple-expand-box {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      border-radius: 32px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(232, 234, 238, 0.62) 55%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 32px 84px rgba(0, 0, 0, 0.24),
+        inset 0 2px 3px rgba(255, 255, 255, 0.96);
+      will-change: left, top, width, height, border-radius, opacity;
+    }
+
+    .apple-expand-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .enter-anim {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-14 selection:bg-black selection:text-white">
+  <!-- Formas decorativas suaves -->
+  <div class="ambient-orb-top" aria-hidden="true"></div>
+  <div class="ambient-orb-bottom" aria-hidden="true"></div>
+
+  <!-- Elemento para animação de expansão estilo Apple -->
+  <div id="appleExpandBox" class="apple-expand-box" aria-hidden="true">
+    <div id="appleExpandInner" class="apple-expand-inner"></div>
+  </div>
+
+  <!-- Conteúdo principal minimalista -->
+  <main id="pageRoot" class="relative z-10 w-full max-w-[650px] mx-auto flex flex-col items-center">
+    <!-- Título principal -->
+    <header class="text-center mb-6 sm:mb-7 enter-anim">
+      <h1 class="text-[3.25rem] sm:text-[4.65rem] font-black text-black tracking-[-0.03em] leading-[1.05] select-none">
+        Projeto<br />facilita
+      </h1>
+    </header>
+
+    <!-- Pílula com assinatura -->
+    <div class="w-full max-w-[440px] mb-7 sm:mb-9 enter-anim" style="animation-delay: 0.08s;">
+      <div class="liquid-glass rounded-full px-6 py-3.5 sm:py-4 flex items-center justify-center gap-4">
+        <span class="text-neutral-950 font-mono text-lg sm:text-xl font-bold tracking-tight select-none" aria-hidden="true">
+          &lt;/&gt;
+        </span>
+        <span class="h-7 w-[1px] bg-neutral-900/20" aria-hidden="true"></span>
+        <div class="text-left leading-tight">
+          <p class="text-[11px] sm:text-xs font-medium text-neutral-700">
+            Desenvolvido por
+          </p>
+          <p class="text-xs sm:text-[15px] font-extrabold text-neutral-950 tracking-tight">
+            Luis Roberto Dos Anjos Braga
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Faixa horizontal de cartões -->
+    <section aria-label="Projetos" class="w-full enter-anim" style="animation-delay: 0.16s;">
+      <div id="cardsGrid" class="horizontal-shelf w-full">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de gerenciamento -->
+  <div
+    id="managerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/35 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-glass w-full max-w-lg rounded-[28px] p-6 sm:p-7 text-neutral-950 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-neutral-900/10">
+        <div>
+          <h2 id="modalTitle" class="text-lg sm:text-xl font-extrabold tracking-tight">
+            Gerenciar atalhos
+          </h2>
+          <p class="text-xs text-neutral-600 mt-0.5">
+            Adicione, edite, reordene ou remova os cartões da grade.
+          </p>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-white/70 hover:bg-white text-neutral-900 flex items-center justify-center border border-white/90 shadow-sm transition cursor-pointer"
+          aria-label="Fechar modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Formulário de criação / edição -->
+      <form id="shortcutForm" class="mt-5 space-y-4">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <div>
+          <label for="shortcutTitle" class="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+            Nome do projeto
+          </label>
+          <input
+            id="shortcutTitle"
+            type="text"
+            required
+            placeholder="Ex: Painel Blitz"
+            class="w-full rounded-2xl px-4 py-2.5 text-sm font-medium bg-white/80 border border-white text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/30"
+          />
+        </div>
+
+        <div>
+          <label for="shortcutUrl" class="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+            URL de destino
+          </label>
+          <input
+            id="shortcutUrl"
+            type="url"
+            required
+            placeholder="https://souluisroberto.github.io/painel_blitz/"
+            class="w-full rounded-2xl px-4 py-2.5 text-sm font-medium bg-white/80 border border-white text-neutral-950 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/30"
+          />
+        </div>
+
+        <div>
+          <label for="shortcutIcon" class="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1.5">
+            Ícone
+          </label>
+          <select
+            id="shortcutIcon"
+            class="w-full rounded-2xl px-4 py-2.5 text-sm font-semibold bg-white/80 border border-white text-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-900/30"
+          >
+            <option value="blitz">Raio (Painel Blitz)</option>
+            <option value="termo">Termômetro (Painel Termo)</option>
+            <option value="pzona">Zonas / Grade (Painel P_Zona)</option>
+            <option value="estoque">Código de Barras (Coletor Estoque)</option>
+            <option value="chart">Gráfico de Barras</option>
+            <option value="check">Check / Tarefas</option>
+            <option value="code">Código (&lt;/&gt;)</option>
+            <option value="cloud">Nuvem / Sync</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            type="submit"
+            id="saveShortcutBtn"
+            class="flex-1 min-w-[140px] rounded-2xl bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-bold py-2.5 px-4 transition cursor-pointer"
+          >
+            Adicionar atalho
+          </button>
+          <button
+            type="button"
+            id="cancelEditBtn"
+            class="hidden rounded-2xl bg-white/75 hover:bg-white text-neutral-900 text-sm font-semibold py-2.5 px-4 border border-white transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            id="resetDefaultsBtn"
+            class="rounded-2xl bg-white/60 hover:bg-white/90 text-neutral-800 text-xs font-bold py-2.5 px-3.5 border border-white/80 transition cursor-pointer"
+          >
+            Restaurar padrão
+          </button>
+        </div>
+      </form>
+
+      <!-- Lista de atalhos existentes -->
+      <div class="mt-6 pt-4 border-t border-neutral-900/10">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-700 mb-3">
+          Atalhos cadastrados
+        </h3>
+        <ul id="shortcutsManageList" class="space-y-2.5"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de feedback -->
+  <div
+    id="toastMessage"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-300 rounded-full bg-neutral-950 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-lg"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'projeto_facilita_shortcuts_v3';
+
+      const DEFAULT_SHORTCUTS = [
+        {
+          id: 'painel-blitz',
+          title: 'Painel Blitz',
+          url: 'https://souluisroberto.github.io/painel_blitz/',
+          icon: 'blitz',
+        },
+        {
+          id: 'painel-termo',
+          title: 'Painel Termo',
+          url: 'https://souluisroberto.github.io/painel_termo/',
+          icon: 'termo',
+        },
+        {
+          id: 'painel-pzona',
+          title: 'Painel P_Zona',
+          url: 'https://souluisroberto.github.io/painel_pzona/',
+          icon: 'pzona',
+        },
+        {
+          id: 'coletor-estoque',
+          title: 'Coletor Estoque',
+          url: 'https://souluisroberto.github.io/coletor_estoque',
+          icon: 'estoque',
+        },
+      ];
+
+      // Ícones SVG minimalistas em preto
+      function getIconMarkup(type) {
+        switch (type) {
+          case 'blitz':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13.5 2L4.5 13.5H11L10.5 22L19.5 10.5H13L13.5 2Z" />
+              </svg>
+            `;
+          case 'termo':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z" />
+                <circle cx="12" cy="17" r="1.6" fill="currentColor" stroke="none" />
+              </svg>
+            `;
+          case 'pzona':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" stroke="none" />
+                <rect x="13" y="3" width="8" height="8" rx="2" />
+                <rect x="3" y="13" width="8" height="8" rx="2" />
+                <rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" stroke="none" />
+              </svg>
+            `;
+          case 'estoque':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="2.5" y="5" width="2" height="14" rx="0.8" />
+                <rect x="6" y="5" width="1.2" height="14" rx="0.6" />
+                <rect x="8.8" y="5" width="2.4" height="14" rx="0.8" />
+                <rect x="12.8" y="5" width="1.4" height="14" rx="0.6" />
+                <rect x="15.8" y="5" width="2.2" height="14" rx="0.8" />
+                <rect x="19.6" y="5" width="1.9" height="14" rx="0.8" />
+              </svg>
+            `;
+          case 'chart':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="13" width="4" height="7" rx="1.2" />
+                <rect x="10" y="9" width="4" height="11" rx="1.2" />
+                <rect x="16" y="5" width="4" height="15" rx="1.2" />
+              </svg>
+            `;
+          case 'check':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4" />
+                <path d="M8.5 12.5L11 15L15.8 9.5" />
+              </svg>
+            `;
+          case 'cloud':
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.5 19H7a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18.1 8.6 3.8 3.8 0 0 1 17.5 19ZM12 10.5l-3.2 3.2h2.2V17h2v-3.3h2.2L12 10.5Z" />
+              </svg>
+            `;
+          case 'code':
+          default:
+            return `
+              <svg class="w-9 h-9 sm:w-10 sm:h-10 text-black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 8L4 12L8 16" />
+                <path d="M16 8L20 12L16 16" />
+                <path d="M13.5 6L10.5 18" />
+              </svg>
+            `;
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text ?? '';
+        return div.innerHTML;
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return `https://${trimmed}`;
+      }
+
+      function loadShortcuts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SHORTCUTS));
+            return [...DEFAULT_SHORTCUTS];
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+          return [...DEFAULT_SHORTCUTS];
+        } catch (err) {
+          return [...DEFAULT_SHORTCUTS];
+        }
+      }
+
+      function saveShortcuts(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          showToast('Não foi possível salvar no navegador.');
+        }
+      }
+
+      let shortcuts = loadShortcuts();
+
+      const gridEl = document.getElementById('cardsGrid');
+      const modalEl = document.getElementById('managerModal');
+      const manageListEl = document.getElementById('shortcutsManageList');
+      const formEl = document.getElementById('shortcutForm');
+      const editIndexInput = document.getElementById('editIndex');
+      const titleInput = document.getElementById('shortcutTitle');
+      const urlInput = document.getElementById('shortcutUrl');
+      const iconSelect = document.getElementById('shortcutIcon');
+      const saveBtn = document.getElementById('saveShortcutBtn');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      const toastEl = document.getElementById('toastMessage');
+
+      let toastTimer = null;
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      // Animação de expansão fluida estilo Apple ao clicar no cartão
+      const expandBox = document.getElementById('appleExpandBox');
+      const expandInner = document.getElementById('appleExpandInner');
+      let isExpandingCard = false;
+
+      function expandCardAppleStyle(cardEl, item) {
+        if (!cardEl || !expandBox || !expandInner || isExpandingCard) {
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+          return;
+        }
+
+        isExpandingCard = true;
+        const rect = cardEl.getBoundingClientRect();
+
+        expandBox.style.transition = 'none';
+        expandBox.style.left = `${rect.left}px`;
+        expandBox.style.top = `${rect.top}px`;
+        expandBox.style.width = `${rect.width}px`;
+        expandBox.style.height = `${rect.height}px`;
+        expandBox.style.borderRadius = '32px';
+        expandBox.style.opacity = '1';
+
+        expandInner.style.transition = 'none';
+        expandInner.style.transform = 'scale(1)';
+        expandInner.style.opacity = '1';
+        expandInner.innerHTML = `
+          <div>${getIconMarkup(item.icon)}</div>
+          <span class="text-base sm:text-xl font-extrabold text-neutral-950 tracking-tight">${escapeHtml(item.title)}</span>
+        `;
+
+        void expandBox.offsetWidth;
+
+        const pad = 12;
+        const targetW = Math.max(220, window.innerWidth - pad * 2);
+        const targetH = Math.max(220, window.innerHeight - pad * 2);
+
+        const curve = 'cubic-bezier(0.32, 0.72, 0, 1)';
+        expandBox.style.transition = [
+          `left 0.48s ${curve}`,
+          `top 0.48s ${curve}`,
+          `width 0.48s ${curve}`,
+          `height 0.48s ${curve}`,
+          `border-radius 0.48s ${curve}`,
+          'opacity 0.24s ease 0.26s',
+        ].join(', ');
+
+        expandBox.style.left = `${pad}px`;
+        expandBox.style.top = `${pad}px`;
+        expandBox.style.width = `${targetW}px`;
+        expandBox.style.height = `${targetH}px`;
+        expandBox.style.borderRadius = '44px';
+
+        expandInner.style.transition = `transform 0.48s ${curve}, opacity 0.22s ease 0.24s`;
+        expandInner.style.transform = 'scale(1.24)';
+        expandInner.style.opacity = '0.12';
+
+        setTimeout(() => {
+          expandBox.style.opacity = '0';
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+          setTimeout(() => {
+            expandBox.style.left = '-9999px';
+            expandBox.style.top = '-9999px';
+            isExpandingCard = false;
+          }, 260);
+        }, 390);
+      }
+
+      function renderCards() {
+        gridEl.innerHTML = '';
+
+        if (!shortcuts.length) {
+          gridEl.innerHTML = `
+            <div class="w-full liquid-glass rounded-[30px] p-8 text-center">
+              <p class="text-sm font-bold text-neutral-950">Nenhum projeto cadastrado</p>
+              <p class="text-xs text-neutral-700 mt-1">Adicione novos atalhos para preencher a faixa horizontal.</p>
+            </div>
+          `;
+          return;
+        }
+
+        shortcuts.forEach((item) => {
+          const card = document.createElement('a');
+          card.href = item.url;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+          card.className =
+            'liquid-glass liquid-card shelf-card rounded-[28px] sm:rounded-[32px] min-h-[132px] sm:min-h-[152px] px-6 py-6 flex flex-col items-center justify-center text-center gap-3 group focus:outline-none focus:ring-2 focus:ring-neutral-900/35';
+          card.setAttribute('aria-label', `${item.title} — abrir link`);
+
+          card.innerHTML = `
+            <div class="relative z-10 transition-transform duration-300 group-hover:scale-105">
+              ${getIconMarkup(item.icon)}
+            </div>
+            <span class="relative z-10 text-base sm:text-[1.15rem] font-extrabold text-neutral-950 tracking-tight leading-snug">
+              ${escapeHtml(item.title)}
+            </span>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            expandCardAppleStyle(card, item);
+          });
+
+          gridEl.appendChild(card);
+        });
+
+        updateGlassMotionOnScroll();
+      }
+
+      // Efeito dinâmico de vidro se mexendo conforme a rolagem lateral
+      let scrollRafId = null;
+      function updateGlassMotionOnScroll() {
+        if (scrollRafId) return;
+        scrollRafId = requestAnimationFrame(() => {
+          scrollRafId = null;
+          if (!gridEl) return;
+          const containerRect = gridEl.getBoundingClientRect();
+          const center = containerRect.left + containerRect.width / 2;
+          const cards = gridEl.querySelectorAll('.shelf-card');
+
+          cards.forEach((card) => {
+            const r = card.getBoundingClientRect();
+            const cardCenter = r.left + r.width / 2;
+            const norm = Math.max(-1, Math.min(1, (cardCenter - center) / Math.max(1, containerRect.width * 0.6)));
+            const shiftX = (-norm * 10).toFixed(2);
+            const tiltY = (norm * -3.5).toFixed(2);
+            const sheenX = (50 + norm * 24).toFixed(1);
+
+            card.style.setProperty('--glass-shift-x', `${shiftX}px`);
+            card.style.setProperty('--glass-tilt-y', `${tiltY}deg`);
+            card.style.setProperty('--glass-sheen-x', `${sheenX}%`);
+            card.style.transform = `perspective(900px) translateX(${shiftX}px) rotateY(${tiltY}deg)`;
+            card.style.backgroundPosition = `${sheenX}% 50%`;
+          });
+        });
+      }
+
+      // Rolagem lateral suave estilo Apple com inércia (momentum) e elasticidade nas bordas
+      let velocityX = 0;
+      let lastPointerX = null;
+      let lastPointerTime = 0;
+      let momentumRaf = null;
+      let isDraggingShelf = false;
+      let shelfDragStartX = 0;
+      let shelfStartScrollLeft = 0;
+      let hasMovedShelf = false;
+
+      function stopMomentum() {
+        if (momentumRaf) {
+          cancelAnimationFrame(momentumRaf);
+          momentumRaf = null;
+        }
+      }
+
+      function runAppleMomentum() {
+        stopMomentum();
+        const friction = 0.945; // Decaimento suave estilo iOS/macOS
+        const step = () => {
+          if (Math.abs(velocityX) < 0.25) {
+            velocityX = 0;
+            gridEl.style.transform = '';
+            return;
+          }
+
+          const maxScroll = Math.max(0, gridEl.scrollWidth - gridEl.clientWidth);
+          const nextScroll = gridEl.scrollLeft + velocityX;
+
+          if (nextScroll < 0) {
+            const overscroll = Math.max(-44, nextScroll * 0.35);
+            gridEl.scrollLeft = 0;
+            gridEl.style.transform = `translateX(${(-overscroll).toFixed(1)}px)`;
+            velocityX *= 0.72;
+          } else if (nextScroll > maxScroll) {
+            const overscroll = Math.min(44, (nextScroll - maxScroll) * 0.35);
+            gridEl.scrollLeft = maxScroll;
+            gridEl.style.transform = `translateX(${(-overscroll).toFixed(1)}px)`;
+            velocityX *= 0.72;
+          } else {
+            gridEl.scrollLeft = nextScroll;
+            gridEl.style.transform = '';
+            velocityX *= friction;
+          }
+
+          updateGlassMotionOnScroll();
+          momentumRaf = requestAnimationFrame(step);
+        };
+        momentumRaf = requestAnimationFrame(step);
+      }
+
+      gridEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+        stopMomentum();
+        isDraggingShelf = true;
+        hasMovedShelf = false;
+        shelfDragStartX = e.clientX;
+        shelfStartScrollLeft = gridEl.scrollLeft;
+        lastPointerX = e.clientX;
+        lastPointerTime = performance.now();
+        velocityX = 0;
+        gridEl.style.scrollBehavior = 'auto';
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingShelf) return;
+        const dx = e.clientX - shelfDragStartX;
+        if (Math.abs(dx) > 5) {
+          hasMovedShelf = true;
+        }
+
+        const now = performance.now();
+        const dt = Math.max(8, now - lastPointerTime);
+        if (lastPointerX !== null) {
+          const stepDelta = lastPointerX - e.clientX;
+          velocityX = velocityX * 0.45 + (stepDelta / dt) * 16 * 0.55;
+        }
+        lastPointerX = e.clientX;
+        lastPointerTime = now;
+
+        const targetScroll = shelfStartScrollLeft - dx;
+        const maxScroll = Math.max(0, gridEl.scrollWidth - gridEl.clientWidth);
+
+        if (targetScroll < 0) {
+          const rubber = Math.max(-48, targetScroll * 0.32);
+          gridEl.scrollLeft = 0;
+          gridEl.style.transform = `translateX(${(-rubber).toFixed(1)}px)`;
+        } else if (targetScroll > maxScroll) {
+          const rubber = Math.min(48, (targetScroll - maxScroll) * 0.32);
+          gridEl.scrollLeft = maxScroll;
+          gridEl.style.transform = `translateX(${(-rubber).toFixed(1)}px)`;
+        } else {
+          gridEl.style.transform = '';
+          gridEl.scrollLeft = targetScroll;
+        }
+
+        updateGlassMotionOnScroll();
+      }, { passive: true });
+
+      function endShelfPointer() {
+        if (!isDraggingShelf) return;
+        isDraggingShelf = false;
+        lastPointerX = null;
+
+        // Relaxa a elasticidade de borda (rubber-band) com transição macia
+        gridEl.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+        gridEl.style.transform = '';
+        setTimeout(() => {
+          gridEl.style.transition = '';
+          gridEl.style.scrollBehavior = 'smooth';
+        }, 380);
+
+        if (Math.abs(velocityX) > 0.8) {
+          runAppleMomentum();
+        }
+
+        if (hasMovedShelf) {
+          const preventClickOnce = (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+          };
+          gridEl.addEventListener('click', preventClickOnce, { capture: true, once: true });
+          setTimeout(() => {
+            gridEl.removeEventListener('click', preventClickOnce, { capture: true });
+          }, 80);
+        }
+      }
+
+      window.addEventListener('pointerup', endShelfPointer);
+      window.addEventListener('pointercancel', endShelfPointer);
+
+      gridEl.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          stopMomentum();
+          gridEl.style.scrollBehavior = 'auto';
+          gridEl.scrollLeft += e.deltaY;
+          gridEl.style.scrollBehavior = 'smooth';
+          updateGlassMotionOnScroll();
+        }
+      }, { passive: true });
+
+      gridEl.addEventListener('scroll', updateGlassMotionOnScroll, { passive: true });
+      window.addEventListener('resize', updateGlassMotionOnScroll);
+
+      function resetForm() {
+        editIndexInput.value = '-1';
+        titleInput.value = '';
+        urlInput.value = '';
+        iconSelect.value = 'blitz';
+        saveBtn.textContent = 'Adicionar atalho';
+        cancelEditBtn.classList.add('hidden');
+      }
+
+      function renderManageList() {
+        manageListEl.innerHTML = '';
+
+        if (!shortcuts.length) {
+          manageListEl.innerHTML = `
+            <li class="rounded-2xl bg-white/60 px-4 py-3 text-xs text-neutral-600 text-center">
+              Nenhum atalho na lista.
+            </li>
+          `;
+          return;
+        }
+
+        shortcuts.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className =
+            'flex items-center justify-between gap-3 rounded-2xl bg-white/75 border border-white px-3.5 py-2.5';
+
+          li.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-neutral-950 truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-neutral-600 truncate">${escapeHtml(item.url)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-action="up"
+                data-index="${idx}"
+                ${idx === 0 ? 'disabled' : ''}
+                class="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-900 text-xs font-bold border border-neutral-200 transition cursor-pointer disabled:cursor-default"
+                title="Mover para cima"
+                aria-label="Mover ${escapeHtml(item.title)} para cima"
+              >↑</button>
+              <button
+                type="button"
+                data-action="down"
+                data-index="${idx}"
+                ${idx === shortcuts.length - 1 ? 'disabled' : ''}
+                class="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-900 text-xs font-bold border border-neutral-200 transition cursor-pointer disabled:cursor-default"
+                title="Mover para baixo"
+                aria-label="Mover ${escapeHtml(item.title)} para baixo"
+              >↓</button>
+              <button
+                type="button"
+                data-action="edit"
+                data-index="${idx}"
+                class="px-2.5 h-7 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-semibold border border-neutral-200 transition cursor-pointer"
+              >Editar</button>
+              <button
+                type="button"
+                data-action="delete"
+                data-index="${idx}"
+                class="px-2.5 h-7 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200 transition cursor-pointer"
+              >Excluir</button>
+            </div>
+          `;
+
+          manageListEl.appendChild(li);
+        });
+      }
+
+      function openModalWithGlitch() {
+        const pageRoot = document.getElementById('pageRoot');
+        const scanlines = document.getElementById('glitchScanlines');
+
+        if (pageRoot) {
+          pageRoot.classList.remove('glitch-screen');
+          void pageRoot.offsetWidth;
+          pageRoot.classList.add('glitch-screen');
+        }
+
+        if (scanlines) {
+          scanlines.classList.remove('active');
+          void scanlines.offsetWidth;
+          scanlines.classList.add('active');
+        }
+
+        setTimeout(() => {
+          if (pageRoot) pageRoot.classList.remove('glitch-screen');
+          if (scanlines) scanlines.classList.remove('active');
+        }, 500);
+
+        resetForm();
+        renderManageList();
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+        titleInput.focus();
+      }
+
+      function closeModal() {
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+        resetForm();
+      }
+
+      formEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = titleInput.value.trim();
+        const url = normalizeUrl(urlInput.value);
+        const icon = iconSelect.value;
+        const editIdx = parseInt(editIndexInput.value, 10);
+
+        if (!title || !url) {
+          showToast('Preencha nome e URL válidos.');
+          return;
+        }
+
+        const entry = {
+          id: `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
+          title,
+          url,
+          icon,
+        };
+
+        if (editIdx >= 0 && editIdx < shortcuts.length) {
+          shortcuts[editIdx] = { ...shortcuts[editIdx], title, url, icon };
+          showToast('Atalho atualizado.');
+        } else {
+          shortcuts.push(entry);
+          showToast('Atalho adicionado.');
+        }
+
+        saveShortcuts(shortcuts);
+        renderCards();
+        renderManageList();
+        resetForm();
+      });
+
+      manageListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const idx = parseInt(btn.getAttribute('data-index'), 10);
+        if (Number.isNaN(idx) || idx < 0 || idx >= shortcuts.length) return;
+
+        if (action === 'edit') {
+          const item = shortcuts[idx];
+          editIndexInput.value = String(idx);
+          titleInput.value = item.title;
+          urlInput.value = item.url;
+          iconSelect.value = item.icon || 'blitz';
+          saveBtn.textContent = 'Salvar alterações';
+          cancelEditBtn.classList.remove('hidden');
+          titleInput.focus();
+        } else if (action === 'delete') {
+          shortcuts.splice(idx, 1);
+          saveShortcuts(shortcuts);
+          renderCards();
+          renderManageList();
+          resetForm();
+          showToast('Atalho removido.');
+        } else if (action === 'up' && idx > 0) {
+          [shortcuts[idx - 1], shortcuts[idx]] = [shortcuts[idx], shortcuts[idx - 1]];
+          saveShortcuts(shortcuts);
+          renderCards();
+          renderManageList();
+        } else if (action === 'down' && idx < shortcuts.length - 1) {
+          [shortcuts[idx], shortcuts[idx + 1]] = [shortcuts[idx + 1], shortcuts[idx]];
+          saveShortcuts(shortcuts);
+          renderCards();
+          renderManageList();
+        }
+      });
+
+      document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+        shortcuts = [...DEFAULT_SHORTCUTS];
+        saveShortcuts(shortcuts);
+        renderCards();
+        renderManageList();
+        resetForm();
+        showToast('Atalhos padrão restaurados.');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      cancelEditBtn.addEventListener('click', resetForm);
+
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // Renderização inicial
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
